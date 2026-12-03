@@ -65,12 +65,9 @@ pub enum ConfigError {
     YamlParse {
         path: PathBuf,
         #[source]
-        source: serde_yaml::Error,
+        source: yaml_serde::Error,
     },
-    //YamlParse(
-    //    #[from] serde_yaml::Error
-    //),
-    
+
     #[error("pkg directory not found: {path}")]
     PkgDirNotFound { path: PathBuf },
     

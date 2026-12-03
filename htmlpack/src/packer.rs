@@ -214,7 +214,7 @@ pub async fn load_config(
                 path: config_path.to_path_buf(), source 
             },
         })?;
-    let yaml_root: YamlRoot = serde_yaml::from_str(&yaml_text)
+    let yaml_root: YamlRoot = yaml_serde::from_str(&yaml_text)
         .map_err(|e| ConfigError::YamlParse {
             path: config_path.to_path_buf(),
             source: e,

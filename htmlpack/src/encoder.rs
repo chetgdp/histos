@@ -96,5 +96,22 @@ pub fn brotli_encode(
 /// ```
 pub fn hash_encode(buffer: &[u8]) -> String {
     let hash = Sha256::digest(&buffer);
-    format!("{:x}", hash)
+    assert_eq!(hash.len(), 32);
+    //format!("{:x}", hash) no longer works so we replace it
+    // arithmetic: the hex code is computed via math because we can get LLVM to
+    // vectorize this always 32 byte write instead of scalar cause its good 
+    // to look for places to do this... computer programming!
+    // we could do the same with replacing sha256 lib and making our own hash
+    // checked vs NEON SIMD for ARM and x86_64
+    let mut hex = [0u8; 64];
+    for i in 0..32 {
+        // right shift the high nibble
+        let hi = hash[i] >> 4;
+        // bitwise and mask on the low nibble with 00001111
+        let lo = hash[i] & 0x0F;
+        // turn into ascii character code via byte literal arithmetic
+        hex[2 * i] = hi + if hi < 10 { b'0' } else { b'a' - 10 };
+        hex[2 * i + 1] = lo + if lo < 10 { b'0' } else { b'a' - 10};
+    }
+    String::from_utf8(hex.to_vec()).expect("hex digits should be ASCII")
 }

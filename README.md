@@ -1,11 +1,11 @@
 # Histos
 weave all web dependencies into a single html file
 
-a new form of offline, OS agnostic, browser based application
+an OS agnostic, browser based application, hypertext and hypermedia
 
 > *put the wasm in the base64 lil bro*
 
-enabling high performance, portable wasm applications 
+enabling high performance, portable wasm applications that are inherently offline capable
 
 inlines brotli compressed + base64 encoded wasm inside `<pre>` tags
 

@@ -37,8 +37,6 @@ The project is split into two crates:
 - **`htmlpack/`** — the main Rust library + CLI binary (`src/`)
 - **`decoder/`** — a separate wasm-pack crate that produces the runtime brotli decoder (compiled output is checked in at `htmlpack/core/`)
 
-`src_cpy/` is a stale backup copy — ignore it.
-
 ### Data pipeline
 
 ```
@@ -84,17 +82,14 @@ All public functions return `HistosResult<T>`. Sub-errors convert into `HistosEr
 - YAML key for metadata is **`metadata:`**, not `meta:` — the serde field name matches the Rust struct.
 - `pack.wasm` is a `HashMap<String, YamlWasmModule>` — the map key (e.g. `module`, `app`) is arbitrary and ignored at runtime; only `id` matters.
 - `id` defaults to `"bin-wasm-app"` (`DEFAULT_WASM_ID` in `config.rs`). The default runtime's `core.js` looks for this exact ID — changing it breaks loading unless the user supplies a custom runtime.
-- `compression` accepts `"brotli"` or `"none"`; any other string also maps to `None` (see `determine_compression_type` in `config.rs`).
+- `compression` accepts `"brotli"` or `"none"`; omitted defaults to `brotli` (`WasmModule::default()`). Any other string prints a warning and maps to `None` (`determine_compression_type` in `config.rs`).
+- `brotli` with `runtime.decoder: false` fails in `PackConfig::build()` with `ConfigError::DecoderRequired`.
 - Local asset paths in the config are resolved relative to the **CWD where `histos` is invoked**, not relative to the config file.
 
 ### Docs layout
 
-- `README.md` — project overview and user-facing intro
-- `DEVLOG.md` — dev journal / project history, not authoritative for config syntax or CLI usage
-- `llms.txt` — canonical config reference (schema, examples, pitfalls); also machine-readable for LLMs (llmstxt.org format)
-- `htmlpack/CRATES-IO.md` — crates.io page (`readme = "CRATES-IO.md"` in `htmlpack/Cargo.toml`)
-- `SKILL.md` — Claude Code skill invoked via `/histos`; guides generating a correct `config.yaml` and running the CLI
-
-### Publish gotcha
-
-`htmlpack/Cargo.toml` has an explicit `include` array. `CRATES-IO.md` is not in it — add it before publishing or crates.io will show a blank readme.
+- `README.md`: project overview and user-facing intro
+- `DEVLOG.md`: dev journal, not authoritative for config syntax or CLI usage
+- `TASK.md`: context for current work; `todo` is the only checklist
+- `htmlpack/rtfm.md`: canonical config reference; `histos rtfm` prints it
+- `htmlpack/CRATES-IO.md`: crates.io page (`readme` and `include` in `htmlpack/Cargo.toml`)
